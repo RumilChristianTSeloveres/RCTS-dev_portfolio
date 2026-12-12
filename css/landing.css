@@ -380,35 +380,6 @@ body.is-dialog-open {
   animation: fade-up 0.75s var(--ease) 0.38s both;
 }
 
-/* ---- Contact ---- */
-.contact {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0.35rem 0.5rem;
-  margin-top: 0.15rem;
-  margin-bottom: 0.3rem;
-  font-size: 1rem;
-  animation: fade-up 0.75s var(--ease) 0.45s both;
-}
-
-.contact__link {
-  color: var(--teal);
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.15s;
-}
-
-.contact__link:hover {
-  color: var(--orange);
-}
-
-.contact__sep {
-  color: var(--ink-soft);
-  opacity: 0.8;
-}
-
 /* ---- In-flow project chip selector ---- */
 .social-selector {
   order: -2;
@@ -763,10 +734,6 @@ body.is-dialog-open {
   .hero__tagline {
     margin: 0.05rem 0;
     font-size: 0.78rem;
-  }
-
-  .contact {
-    margin-top: 0.05rem;
   }
 
   .cta {
