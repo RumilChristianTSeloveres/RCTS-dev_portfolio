@@ -1,35 +1,97 @@
 /**
- * Single-screen landing — accessible dropdown menus
+ * Portfolio motion and contribution calendars
  */
 (function () {
   "use strict";
 
   const yearEl = document.getElementById("year");
-  const scrollDown = document.getElementById("scroll-down");
 
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  const professionalActivityDialog = document.getElementById("professional-activity-dialog");
-  const professionalActivityDialogOpen = document.querySelector("[data-professional-activity-dialog-open]");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (professionalActivityDialog && professionalActivityDialogOpen) {
-    professionalActivityDialogOpen.addEventListener("click", function () {
-      if (typeof professionalActivityDialog.showModal === "function") {
-        professionalActivityDialog.showModal();
-        document.body.classList.add("is-dialog-open");
-      }
+  if ("IntersectionObserver" in window && "animate" in Element.prototype) {
+    const activeReveals = new Map();
+    const revealTargets = document.querySelectorAll(
+      ".work-grid > .project-card, .tech-stack__grid > .tech-stack__group, .earlier-work > li, .contact"
+    );
+    const easing = getComputedStyle(document.documentElement).getPropertyValue("--ease").trim();
+
+    const observer = new IntersectionObserver(function (entries) {
+      const groupCounts = new Map();
+
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+
+        const target = entry.target;
+        observer.unobserve(target);
+        if (reducedMotion.matches || target.matches(":focus-within")) return;
+
+        const group = target.parentElement;
+        const order = groupCounts.get(group) || 0;
+        groupCounts.set(group, order + 1);
+
+        const contact = target.classList.contains("contact");
+        const animation = target.animate(
+          contact
+            ? [{ opacity: 0.78, scale: 0.98 }, { opacity: 1, scale: 1 }]
+            : [{ opacity: 0.78, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+          { duration: 380, delay: Math.min(order * 55, 165), easing, fill: "backwards" }
+        );
+        activeReveals.set(target, animation);
+        animation.finished.then(
+          () => activeReveals.delete(target),
+          () => activeReveals.delete(target)
+        );
+      });
+    }, { threshold: 0.12 });
+
+    revealTargets.forEach(target => observer.observe(target));
+
+    document.addEventListener("focusin", function (event) {
+      activeReveals.forEach(function (animation, target) {
+        if (target.contains(event.target)) animation.cancel();
+      });
     });
 
-    professionalActivityDialog.addEventListener("close", function () {
-      document.body.classList.remove("is-dialog-open");
+    reducedMotion.addEventListener("change", function (event) {
+      if (event.matches) activeReveals.forEach(animation => animation.cancel());
+    });
+  }
+
+  function animateActivityDisclosure(activity) {
+    if (!document.startViewTransition) return;
+
+    let transition;
+    let requestedOpen;
+    const summary = activity.querySelector("summary");
+
+    summary.addEventListener("click", function (event) {
+      if (event.defaultPrevented) return;
+      if (reducedMotion.matches && !transition) return;
+      event.preventDefault();
+
+      requestedOpen = !(transition ? requestedOpen : activity.open);
+      if (transition) {
+        transition.skipTransition();
+        activity.open = requestedOpen;
+        return;
+      }
+
+      transition = document.startViewTransition(function () {
+        activity.open = requestedOpen;
+      });
+      // A skipped transition can reject ready while the disclosure still updates.
+      transition.ready.catch(() => {});
+      transition.finished.finally(function () {
+        transition = undefined;
+      }).catch(() => {});
     });
 
-    professionalActivityDialog.addEventListener("click", function (event) {
-      if (event.target === professionalActivityDialog) {
-        professionalActivityDialog.close();
-      }
+    reducedMotion.addEventListener("change", function (event) {
+      if (event.matches) transition?.skipTransition();
     });
   }
 
@@ -70,7 +132,6 @@
           for (let index = 0; index < leadingDays; index += 1) {
             const empty = document.createElement("span");
             empty.className = "github-calendar__day github-calendar__day--empty";
-            empty.setAttribute("role", "gridcell");
             calendar.appendChild(empty);
           }
         }
@@ -78,7 +139,6 @@
         days.forEach(function (day) {
           const cell = document.createElement("span");
           cell.className = "github-calendar__day";
-          cell.setAttribute("role", "gridcell");
           cell.dataset.level = String(day.level);
           cell.title = `${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}`;
           calendar.appendChild(cell);
@@ -137,25 +197,19 @@
     initializeYears();
   }
 
-  if (scrollDown) {
-    function updateScrollButton() {
-      const distanceFromBottom = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
-      scrollDown.classList.toggle("is-hidden", distanceFromBottom < 80);
+  const activity = document.getElementById("github-activity");
+
+  if (activity) {
+    animateActivityDisclosure(activity);
+
+    function loadCalendarsWhenOpen() {
+      if (!activity.open) return;
+
+      activity.removeEventListener("toggle", loadCalendarsWhenOpen);
+      activity.querySelectorAll("[data-github-account]").forEach(setupContributionCalendar);
     }
 
-    scrollDown.addEventListener("click", function (event) {
-      event.preventDefault();
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollBy({
-        top: Math.max(window.innerHeight * 0.82, 420),
-        behavior: reduceMotion ? "auto" : "smooth",
-      });
-    });
-
-    window.addEventListener("scroll", updateScrollButton, { passive: true });
-    window.addEventListener("resize", updateScrollButton);
-    updateScrollButton();
+    activity.addEventListener("toggle", loadCalendarsWhenOpen);
+    loadCalendarsWhenOpen();
   }
-
-  document.querySelectorAll("[data-github-account]").forEach(setupContributionCalendar);
 })();
