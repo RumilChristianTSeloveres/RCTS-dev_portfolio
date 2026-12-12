@@ -13,7 +13,6 @@ www.rumilchristian.com
 ## 📬 Contact
 
 - GitHub: https://github.com/RumilChristianTSeloveres
-- Email: rumil.christian@gmail.com
 - LinkedIn: https://www.linkedin.com/in/rumil-christian-t-seloveres-9380662b9
 
 ⭐ Feel free to star this repo if you like it!
