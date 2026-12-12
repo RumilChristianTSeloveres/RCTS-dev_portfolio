@@ -39,4 +39,4 @@ This portfolio is provided "as is," without warranty of any kind. The author is 
 ## Permission requests
 
 For permission to use any original material in this portfolio,
-contact Rumil Christian Seloveres at [redacted-email].
+contact [Rumil Christian Seloveres on LinkedIn](https://www.linkedin.com/in/rumil-christian-t-seloveres-9380662b9/).
